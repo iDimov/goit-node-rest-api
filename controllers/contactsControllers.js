@@ -38,8 +38,8 @@ export const deleteContact = async (req, res, next) => {
 
 export const createContact = async (req, res, next) => {
   try {
-    const { name, email, phone } = req.body;
-    const newContact = await contactsService.addContact(name, email, phone);
+    const { name, email, phone, favorite } = req.body;
+    const newContact = await contactsService.addContact(name, email, phone, favorite);
     res.status(201).json(newContact);
   } catch (error) {
     next(error);
@@ -54,6 +54,20 @@ export const updateContact = async (req, res, next) => {
       throw HttpError(400, "Body must have at least one field");
     }
     const contact = await contactsService.updateContact(id, body);
+    if (!contact) {
+      throw HttpError(404, "Not found");
+    }
+    res.status(200).json(contact);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateStatusContact = async (req, res, next) => {
+  try {
+    const { contactId } = req.params;
+    const body = req.body;
+    const contact = await contactsService.updateStatusContact(contactId, body);
     if (!contact) {
       throw HttpError(404, "Not found");
     }
